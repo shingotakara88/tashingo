@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lucky Quest RPG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-panel">
+      <div class="hero-copy">
+        <p class="eyebrow">Browser RPG</p>
+        <h1>Lucky Quest RPG</h1>
+        <p class="subtitle">ルーレットでポイントを賭け、敵と戦い、ショップで強化するスマホ対応RPG</p>
+      </div>
+      <div class="quick-guide" aria-label="遊び方">
+        <div class="guide-chip">1. 小ゲームで稼ぐ</div>
+        <div class="guide-chip">2. 戦闘で経験値獲得</div>
+        <div class="guide-chip">3. ショップで強化</div>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <section class="panel status-panel" aria-labelledby="status-title">
+        <div class="panel-header">
+          <h2 id="status-title">プレイヤーステータス</h2>
+          <div class="header-actions">
+            <button id="saveGameButton" class="secondary-button" type="button">セーブ</button>
+            <button id="resetGameButton" class="secondary-button" type="button">初期化</button>
+          </div>
+        </div>
+
+        <div class="character-card player-card">
+          <img id="playerImage" src="images/hero.svg" alt="主人公キャラクター">
+          <div class="character-meta">
+            <h3>主人公</h3>
+            <p>冒険の準備を整えよう</p>
+          </div>
+        </div>
+
+        <div class="status-grid">
+          <article class="status-item">
+            <span class="label">ポイント</span>
+            <strong id="pointsValue">0</strong>
+          </article>
+          <article class="status-item">
+            <span class="label">HP</span>
+            <strong id="hpValue">0 / 0</strong>
+          </article>
+          <article class="status-item">
+            <span class="label">攻撃力</span>
+            <strong id="attackValue">0</strong>
+          </article>
+          <article class="status-item">
+            <span class="label">レベル</span>
+            <strong id="levelValue">0</strong>
+          </article>
+          <article class="status-item">
+            <span class="label">経験値</span>
+            <strong id="expValue">0 / 0</strong>
+          </article>
+        </div>
+
+        <div id="levelUpBanner" class="levelup-banner" hidden></div>
+        <p id="saveStatusText" class="save-status">未保存</p>
+      </section>
+
+      <section class="panel game-panel section-panel" aria-labelledby="minigame-title">
+        <div class="panel-header">
+          <h2 id="minigame-title">小ゲーム</h2>
+          <span class="panel-note">6 × 6 ルーレット</span>
+        </div>
+
+        <div class="minigame-form">
+          <label class="field-block" for="betInput">
+            <span>賭けポイント</span>
+            <input id="betInput" type="number" min="1" inputmode="numeric" placeholder="1以上を入力">
+          </label>
+          <div class="bet-guide">
+            <p id="betLimitText">賭け上限: 0ポイント</p>
+            <p>所持ポイントの1/36以下のみ賭けられます。</p>
+          </div>
+        </div>
+
+        <div class="roulette-board-wrap">
+          <div id="rouletteBoard" class="roulette-board" aria-label="ルーレット盤面"></div>
+        </div>
+
+        <div class="roulette-status">
+          <div>
+            <span class="mini-label">選択マス</span>
+            <strong id="selectedCellText">未選択</strong>
+          </div>
+          <div>
+            <span class="mini-label">現在の表示</span>
+            <strong id="currentRollText">待機中</strong>
+          </div>
+          <div>
+            <span class="mini-label">試行回数</span>
+            <strong id="attemptCountText">0回</strong>
+          </div>
+        </div>
+
+        <div id="rouletteResultBanner" class="result-banner" hidden></div>
+
+        <div class="action-row">
+          <button class="secondary-button" id="prepareRouletteButton" type="button">盤面を準備</button>
+          <button class="primary-button" id="startRouletteButton" type="button">ルーレット開始</button>
+        </div>
+      </section>
+
+      <section class="panel battle-panel section-panel" aria-labelledby="battle-title">
+        <div class="panel-header">
+          <h2 id="battle-title">戦闘</h2>
+          <span class="panel-note">ターン制バトル</span>
+        </div>
+
+        <div class="character-card enemy-card">
+          <img id="enemyImage" src="images/enemy.svg" alt="敵キャラクター">
+          <div class="character-meta">
+            <h3 id="enemyName">敵なし</h3>
+            <p id="enemyDescription">敵を探すとランダムな敵が出現します</p>
+          </div>
+        </div>
+
+        <div class="status-grid battle-stats">
+          <article class="status-item">
+            <span class="label">敵HP</span>
+            <strong id="enemyHpValue">0 / 0</strong>
+          </article>
+          <article class="status-item">
+            <span class="label">敵攻撃力</span>
+            <strong id="enemyAttackValue">0</strong>
+          </article>
+        </div>
+
+        <div id="battleDamageBanner" class="damage-banner" hidden></div>
+
+        <div class="action-row">
+          <button class="primary-button" id="findEnemyButton" type="button">敵を探す</button>
+          <button class="secondary-button" id="attackButton" type="button">攻撃する</button>
+        </div>
+      </section>
+
+      <section class="panel shop-panel section-panel" aria-labelledby="shop-title">
+        <div class="panel-header">
+          <h2 id="shop-title">ショップ</h2>
+          <span class="panel-note">強化と回復</span>
+        </div>
+
+        <div class="shop-list">
+          <article class="shop-item">
+            <h3>回復薬</h3>
+            <p>HPを50回復</p>
+            <button class="secondary-button" id="buyPotionButton" type="button">30ポイント</button>
+          </article>
+          <article class="shop-item">
+            <h3>攻撃強化</h3>
+            <p>攻撃力を+5</p>
+            <button class="secondary-button" id="buyAttackButton" type="button">50ポイント</button>
+          </article>
+        </div>
+
+        <div id="shopMessageBanner" class="shop-banner" hidden></div>
+      </section>
+
+      <section class="panel log-panel" aria-labelledby="log-title">
+        <div class="panel-header">
+          <h2 id="log-title">ゲームログ</h2>
+          <button id="clearLogButton" class="secondary-button" type="button">ログを消す</button>
+        </div>
+        <div id="logArea" class="log-area" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="effectLayer" class="effect-layer" aria-hidden="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
